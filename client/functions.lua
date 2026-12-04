@@ -202,6 +202,25 @@ local function lockpickCallback(vehicle, isAdvancedLockedpick, isSuccess)
 end
 
 local islockpickingProcessLocked = false -- lock flag
+---DPS Enhanced: the challenge the player has to pass. With dps_minigames running and a `game`
+---set for this vehicle, it is the real mini game: the lock for a door, the wires and the spark
+---for an ignition. Otherwise it is the plain skill check, as before.
+---@param kind 'Lockpick' | 'Hotwire'
+---@param skillCheckConfig SkillCheckConfig
+---@return boolean?
+local function challenge(kind, skillCheckConfig)
+    local game = skillCheckConfig.game
+    if game and GetResourceState('dps_minigames') == 'started' then
+        -- this script plays its own animation, so the mini game is told not to
+        local ok, passed = pcall(function()
+            return exports.dps_minigames[kind](exports.dps_minigames, {difficulty = game, animate = false})
+        end)
+        if ok then return passed == true end
+        lib.print.warn(('dps_minigames %s did not run, using the skill check: %s'):format(kind, passed))
+    end
+    return lib.skillCheck(skillCheckConfig.difficulty, skillCheckConfig.inputs)
+end
+
 ---Lockpicking quickevent.
 ---@param isAdvancedLockedpick boolean Determines whether an advanced lockpick was used
 ---@param maxDistance number? The max distance to check.
@@ -238,7 +257,7 @@ function LockpickDoor(isAdvancedLockedpick, maxDistance, customChallenge)
             or config.anims.lockpick.class[GetVehicleClass(vehicle)]
             or config.anims.lockpick.default
         lib.playAnim(cache.ped, anim.dict, anim.clip, 3.0, 3.0, -1, 16, 0, false, false, false) -- lock opening animation
-        local isSuccess = customChallenge or lib.skillCheck(skillCheckConfig.difficulty, skillCheckConfig.inputs)
+        local isSuccess = customChallenge or challenge('Lockpick', skillCheckConfig)
 
         if getIsVehicleInRange(vehicle, maxDistance) then -- the action will be aborted if the opened vehicle is too far.
             lockpickCallback(vehicle, isAdvancedLockedpick, isSuccess)
@@ -293,7 +312,7 @@ function Hotwire(vehicle, isAdvancedLockedpick, customChallenge)
         or config.anims.hotwire.class[GetVehicleClass(vehicle)]
         or config.anims.hotwire.default
         lib.playAnim(cache.ped, anim.dict, anim.clip, 3.0, 3.0, -1, 16, 0, false, false, false) -- lock opening animation
-        local isSuccess = customChallenge or lib.skillCheck(skillCheckConfig.difficulty, skillCheckConfig.inputs)
+        local isSuccess = customChallenge or challenge('Hotwire', skillCheckConfig)
 
         hotwireCallback(vehicle, isAdvancedLockedpick, isSuccess)
 
