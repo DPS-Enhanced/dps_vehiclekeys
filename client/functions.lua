@@ -26,12 +26,47 @@ function AreKeysJobShared(vehicle, skipNotification)
        and jobProfile.vehicles[GetEntityModel(vehicle)])
 end
 
+-- DPS Enhanced: the key as an item. Whoever holds a key item with this vehicle's plate on it
+-- has the keys. This is asked many times a second while a player is near a vehicle, so the
+-- answer for each plate is kept for a moment, and thrown away when the inventory changes.
+local keyItem = require 'config.keyitem'
+local heldKeys, heldSince = {}, 0
+local HELD_FOR_MS <const> = 1000
+
+AddEventHandler('ox_inventory:updateInventory', function()
+    heldKeys = {}
+end)
+
+---@param vehicle number
+---@return boolean
+local function holdsKeyItem(vehicle)
+    if not keyItem.enabled or GetResourceState('ox_inventory') ~= 'started' then return false end
+
+    local plate = qbx.getVehiclePlate(vehicle)
+    if not plate or plate == '' then return false end
+
+    local now = GetGameTimer()
+    if now - heldSince > HELD_FOR_MS then
+        heldKeys, heldSince = {}, now
+    end
+
+    if heldKeys[plate] == nil then
+        local ok, count = pcall(function()
+            return exports.ox_inventory:GetItemCount(keyItem.name, { plate = plate })
+        end)
+        heldKeys[plate] = ok and (tonumber(count) or 0) > 0
+    end
+
+    return heldKeys[plate]
+end
+
 ---Checks if player has vehicle keys
 ---@param vehicle number
 ---@return boolean `true` if player has vehicle keys, `false` otherwise.
 function HasKeys(vehicle)
     vehicle = vehicle or cache.vehicle
     if not vehicle then return false end
+    if holdsKeyItem(vehicle) then return true end
     local keysList = LocalPlayer.state.keysList
     if keysList then
         local sessionId = Entity(vehicle).state.sessionId
@@ -49,7 +84,7 @@ function HasKeys(vehicle)
     return false
 end
 
-exports('HasKeys', HasKeys)
+Expose('HasKeys', HasKeys)
 
 ---Checks if player has vehicle keys of or access to the vehicle is provided as part of his job.
 ---@param vehicle number The entity number of the vehicle.

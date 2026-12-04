@@ -8,7 +8,7 @@ local function setLockState(veh, state)
     if vehicleConfig.noLock or vehicleConfig.shared then return end
     Entity(veh).state:set('doorslockstate', state == 'lock' and 2 or 1, true)
 end
-exports('SetLockState', setLockState)
+Expose('SetLockState', setLockState)
 
 lib.callback.register('qbx_vehiclekeys:server:findKeys', function(source, netId)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
@@ -49,7 +49,9 @@ RegisterNetEvent('qbx_vehiclekeys:server:hotwiredVehicle', function(netId)
     local src = source
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     if not IsPlayerNearVehicle(src, vehicle) then return end
-    GiveKeys(src, vehicle)
+    -- DPS Enhanced: hotwiring starts the vehicle. It does not make a key. The player can drive
+    -- it now, but has nothing to hand to anyone and nothing to keep.
+    GiveKeys(src, vehicle, nil, true)
 end)
 
 RegisterNetEvent('qb-vehiclekeys:server:breakLockpick', function(itemName)

@@ -1,6 +1,80 @@
-![image](https://github.com/user-attachments/assets/02fd0189-afc9-45d0-8377-0d1ae929f0ff)
+# dps_vehiclekeys
 
-# qbx_vehiclekeys
+Vehicle keys for Qbox on FiveM for GTAV Enhanced, where **a key is a real item**.
+
+## Credit
+
+This is a build of [qbx_vehiclekeys](https://github.com/Qbox-project/qbx_vehiclekeys) by the Qbox
+Project, version 1.0.3. Their work is the base of this resource, and it is licensed GPL-3.0, as
+this resource is. Everything below "What qbx_vehiclekeys does" is their README, kept as it was.
+
+## What is different here
+
+- **A key is an item in your inventory**, with the vehicle's plate on it. In qbx_vehiclekeys a
+  key is a line in a hidden list that nobody can see or hold.
+- **Whoever holds the key can lock, unlock and drive.** Hand the item to a friend and they can
+  drive the car. Lose it and you cannot.
+- **Hotwiring makes no key.** You can drive what you hotwired, but you have nothing to keep and
+  nothing to hand over.
+- **Finding the keys, taking them from a driver, or getting in a running car does give you the
+  key**, because you now hold it.
+- **An owner can always get a key to their own vehicle.** If they hold none, touching the
+  vehicle gives them one.
+- It answers to the name `qbx_vehiclekeys`, so a script that calls
+  `exports.qbx_vehiclekeys:GiveKeys(...)` needs no change.
+
+Not done yet: lockpicking and hotwiring still use the one skill check from the library. Each is
+to get its own mini game, drawn in the DPS Look. Not yet seen in game.
+
+## Install
+
+1. Put this folder in `resources/[dps]/`.
+2. Do not run `qbx_vehiclekeys` or `qb-vehiclekeys` as well. This resource answers to both names.
+3. `ensure dps_vehiclekeys` in `server.cfg`.
+4. Add the key item to `ox_inventory/data/items.lua`:
+
+```lua
+['vehiclekey'] = {
+    label = 'Vehicle key',
+    weight = 20,
+    stack = false,
+    close = true,
+    description = 'A key to a vehicle. Whoever holds it can drive.',
+},
+```
+
+5. Put a picture named `vehiclekey.png` in `ox_inventory/web/images/`.
+
+Needs `ox_lib`, `oxmysql`, `qbx_core` 1.20.0 or newer, and `ox_inventory` for the key item.
+Without `ox_inventory`, or with `enabled = false` in `config/keyitem.lua`, keys go back to being
+the hidden list.
+
+## Settings for the key item
+
+In `config/keyitem.lua`:
+
+| Setting | What it changes |
+|---|---|
+| `enabled` | `true`: a key is an item. `false`: keys are the hidden list, as in qbx_vehiclekeys |
+| `name` | The item's name in `ox_inventory`. `vehiclekey` |
+
+## For other scripts
+
+The same calls as qbx_vehiclekeys, under either name:
+
+```lua
+exports.dps_vehiclekeys:GiveKeys(source, vehicle)        -- server: puts a key item in the inventory
+exports.dps_vehiclekeys:RemoveKeys(source, vehicle)      -- server: takes one away
+exports.dps_vehiclekeys:HasKeys(source, vehicle)         -- server
+exports.dps_vehiclekeys:HasKeys(vehicle)                 -- client
+```
+
+`GiveKeys` takes a fourth value, `temporary`. With `true` it makes no item, which is what
+hotwiring uses.
+
+---
+
+# What qbx_vehiclekeys does
 An advanced customizable vehicle key system for the Qbox framework
 
 # Features

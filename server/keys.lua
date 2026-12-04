@@ -64,14 +64,19 @@ function RemoveKeys(source, vehicle, skipNotification)
     local citizenid = getCitizenId(source)
     if not citizenid then return end
 
+    -- DPS Enhanced: a key can be an item, a line in the list, or both. Take whichever is there.
+    local tookItem = RemoveKeyItem(source, vehicle)
+
     local keys = Player(source).state.keysList
-    if not keys then return end
-
     local sessionId = Entity(vehicle).state.sessionId
-    if not keys[sessionId] then return end
-    keys[sessionId] = nil
+    local tookFromList = keys ~= nil and keys[sessionId] ~= nil
 
-    Player(source).state:set('keysList', keys, true)
+    if tookFromList then
+        keys[sessionId] = nil
+        Player(source).state:set('keysList', keys, true)
+    end
+
+    if not tookItem and not tookFromList then return end
 
     TriggerClientEvent('qbx_vehiclekeys:client:OnLostKeys', source)
     if not skipNotification then
@@ -81,14 +86,29 @@ function RemoveKeys(source, vehicle, skipNotification)
     return true
 end
 
-exports('RemoveKeys', RemoveKeys)
+Expose('RemoveKeys', RemoveKeys)
 
 ---@param source number
 ---@param vehicle number
 ---@param skipNotification? boolean
-function GiveKeys(source, vehicle, skipNotification)
+---@param temporary? boolean DPS Enhanced: true for a vehicle that was hotwired. No key item is made.
+function GiveKeys(source, vehicle, skipNotification, temporary)
     local citizenid = getCitizenId(source)
     if not citizenid then return end
+
+    -- DPS Enhanced: a real key is an item in the inventory, with the plate on it. If the item
+    -- cannot be given (no inventory running, no room, items switched off), the key falls back
+    -- to the hidden list below, so a player is never left without the key they were owed.
+    if not temporary and KeyItemsOn() then
+        if HasKeyItem(source, vehicle) then return end
+
+        if AddKeyItem(source, vehicle) then
+            if not skipNotification then
+                exports.qbx_core:Notify(source, locale('notify.keys_taken'))
+            end
+            return true
+        end
+    end
 
     local sessionId = Entity(vehicle).state.sessionId or exports.qbx_core:CreateSessionId(vehicle)
     local keys = Player(source).state.keysList or {}
@@ -103,12 +123,15 @@ function GiveKeys(source, vehicle, skipNotification)
     return true
 end
 
-exports('GiveKeys', GiveKeys)
+Expose('GiveKeys', GiveKeys)
 
 ---@param src number
 ---@param vehicle number
 ---@return boolean
 function HasKeys(src, vehicle)
+    -- DPS Enhanced: whoever holds the key item has the keys.
+    if HasKeyItem(src, vehicle) then return true end
+
     local keysList = Player(src).state.keysList
     if keysList then
         local sessionId = Entity(vehicle).state.sessionId
@@ -126,7 +149,7 @@ function HasKeys(src, vehicle)
     return false
 end
 
-exports('HasKeys', HasKeys)
+Expose('HasKeys', HasKeys)
 
 ---Checks whether the player's ped is close enough to a vehicle to legitimately request keys for it.
 ---Server-side key-grant events are triggered by the client, so without this check a player could
@@ -141,7 +164,7 @@ function IsPlayerNearVehicle(source, vehicle)
     return #(GetEntityCoords(ped) - GetEntityCoords(vehicle)) <= config.distanceToVehicle
 end
 
-exports('IsPlayerNearVehicle', IsPlayerNearVehicle)
+Expose('IsPlayerNearVehicle', IsPlayerNearVehicle)
 
 lib.callback.register('qbx_vehiclekeys:server:giveKeys', function(source, netId)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
