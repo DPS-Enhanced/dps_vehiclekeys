@@ -23,8 +23,14 @@ this resource is. Everything below "What qbx_vehiclekeys does" is their README, 
 - It answers to the name `qbx_vehiclekeys`, so a script that calls
   `exports.qbx_vehiclekeys:GiveKeys(...)` needs no change.
 
-Not done yet: lockpicking and hotwiring still use the one skill check from the library. Each is
-to get its own mini game, drawn in the DPS Look. Not yet seen in game.
+- **Picking a door and hotwiring are real mini games.** With
+  [dps_minigames](https://github.com/DPS-Enhanced/dps_minigames) running, a locked door is its
+  lockpick (tension, the pin that binds, strain) and an ignition is its hotwire (the wires, then
+  the spark). How hard each is follows the vehicle: `game = 'easy' | 'medium' | 'hard'` on each
+  skill check in `config/client.lua`. Without dps_minigames, or with `game` taken out, it is the
+  plain skill check, as before.
+
+Not yet seen in game.
 
 ## Install
 

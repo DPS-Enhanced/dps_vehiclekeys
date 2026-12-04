@@ -4,21 +4,25 @@
 ---@class SkillCheckConfig
 ---@field difficulty Difficulty[]
 ---@field inputs? string[]
+---@field game? 'easy' | 'medium' | 'hard' DPS Enhanced: how hard the mini game is. With dps_minigames running, picking a door is its lockpick and hotwiring is its hotwire. Take `game` out to use the plain skill check below.
 
 ---@type SkillCheckConfig
 local easyLockpickSkillCheck = {
+    game = 'easy',
     difficulty = { 'easy', 'easy', { areaSize = 60, speedMultiplier = 1 }, 'medium' },
     inputs = { '1', '2', '3' }
 }
 
 ---@type SkillCheckConfig
 local normalLockpickSkillCheck = {
+    game = 'medium',
     difficulty = { 'easy', 'easy', { areaSize = 60, speedMultiplier = 1 }, 'medium' },
     inputs = { '1', '2', '3', '4' }
 }
 
 ---@type SkillCheckConfig
 local hardLockpickSkillCheck = {
+    game = 'hard',
     difficulty = { 'easy', 'easy', { areaSize = 60, speedMultiplier = 2 }, 'medium' },
     inputs = { '1', '2', '3', '4' }
 }
