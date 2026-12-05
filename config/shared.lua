@@ -60,6 +60,16 @@ return {
             -- [`stockade`] = {
             --     spawnLockedIfParked = 0.5
             -- }
+
+            -- DPS Enhanced: the game's traffic police cars (hv_stock_police makes them HV cars)
+            -- cannot be stolen: no lockpicking a door, no pulling the officer out at gunpoint.
+            -- Their trunk can still be broken into for ammo (dps_police, "Cop car trunks").
+            [`police`]   = { lockpickImmune = true, carjackingImmune = true, findKeysChance = 0.0 },
+            [`police2`]  = { lockpickImmune = true, carjackingImmune = true, findKeysChance = 0.0 },
+            [`police3`]  = { lockpickImmune = true, carjackingImmune = true, findKeysChance = 0.0 },
+            [`sheriff`]  = { lockpickImmune = true, carjackingImmune = true, findKeysChance = 0.0 },
+            [`sheriff2`] = { lockpickImmune = true, carjackingImmune = true, findKeysChance = 0.0 },
+            [`polmav`]   = { lockpickImmune = true, carjackingImmune = true, findKeysChance = 0.0 },
         }
     },
 }
