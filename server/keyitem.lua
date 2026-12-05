@@ -11,14 +11,31 @@ function KeyItemsOn()
     return keyItem.enabled and GetResourceState('ox_inventory') == 'started'
 end
 
+-- How long a new key waits for a just-spawned vehicle's plate to arrive.
+local PLATE_WAIT_MS <const> = 2000
+
+---The vehicle's plate, or nil when it has none yet. In the moment after a spawn the server
+---reads the plate before the game has set it, and gets eight zero bytes back. That is not
+---an empty string, so it is cleaned here: zero bytes and spaces only means no plate.
+---@param vehicle number
+---@return string?
+local function plateOf(vehicle)
+    local plate = qbx.getVehiclePlate(vehicle)
+    if type(plate) ~= 'string' then return nil end
+
+    plate = plate:gsub('\0', ''):match('^%s*(.-)%s*$')
+    if plate == '' then return nil end
+    return plate
+end
+
 ---What goes on the key: the plate that it opens, and a line saying which vehicle that is.
 ---@param vehicle number
 ---@return table? metadata nil when the vehicle has no plate to put on a key
 local function keyFor(vehicle)
     if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then return nil end
 
-    local plate = qbx.getVehiclePlate(vehicle)
-    if not plate or plate == '' then return nil end
+    local plate = plateOf(vehicle)
+    if not plate then return nil end
 
     -- The vehicle's name, when qbx_core knows the model. A key for an unknown model still works.
     local ok, known = pcall(function() return exports.qbx_core:GetVehiclesByHash(GetEntityModel(vehicle)) end)
@@ -57,7 +74,16 @@ end
 function AddKeyItem(source, vehicle)
     if not KeyItemsOn() then return false end
 
+    -- A vehicle spawned a moment ago may not have its plate yet. Wait for it, a short while,
+    -- rather than stamp a key that opens nothing. No plate in time: false, and GiveKeys
+    -- gives the hidden key instead, so the player can still drive.
     local key = keyFor(vehicle)
+    local waited = 0
+    while not key and waited < PLATE_WAIT_MS and DoesEntityExist(vehicle) do
+        Wait(100)
+        waited = waited + 100
+        key = keyFor(vehicle)
+    end
     if not key then return false end
     if keysHeld(source, vehicle) > 0 then return true end
 

@@ -20,6 +20,10 @@ this resource is. Everything below "What qbx_vehiclekeys does" is their README, 
   key**, because you now hold it.
 - **An owner can always get a key to their own vehicle.** If they hold none, touching the
   vehicle gives them one.
+- **A key for a vehicle spawned a moment ago waits for its plate.** Straight after a spawn the
+  server can read the plate before the game has set it, and gets eight blank characters. The key
+  waits up to 2 seconds for the real plate. If it still has none, you get the hidden key instead,
+  so you can always drive what you were given. A blank plate is never stamped on a key.
 - It answers to the name `qbx_vehiclekeys`, so a script that calls
   `exports.qbx_vehiclekeys:GiveKeys(...)` needs no change.
 
