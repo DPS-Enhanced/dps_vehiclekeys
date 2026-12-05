@@ -86,6 +86,34 @@ end
 
 Expose('HasKeys', HasKeys)
 
+---Writes one line to the server log through dps_core, when it runs. The key check happens only
+---in the game, so without this a held engine leaves no trace anywhere a server owner can read.
+---@param message string
+function KeysLog(message)
+    if GetResourceState('dps_core') ~= 'started' then return end
+    pcall(function() exports.dps_core:Log(('[dps_vehiclekeys] %s'):format(message)) end)
+end
+
+---Says why the player has no keys to a vehicle: what the plate reads, whether a key item with
+---that plate is held, how many key items are held at all, and whether a session key is there.
+---@param vehicle number
+---@return string
+function DescribeKeys(vehicle)
+    local plate = qbx.getVehiclePlate(vehicle) or '?'
+    local withPlate, any = 0, 0
+    if keyItem.enabled and GetResourceState('ox_inventory') == 'started' then
+        pcall(function()
+            withPlate = exports.ox_inventory:GetItemCount(keyItem.name, { plate = plate }) or 0
+            any = exports.ox_inventory:GetItemCount(keyItem.name) or 0
+        end)
+    end
+    local keysList = LocalPlayer.state.keysList
+    local sessionId = Entity(vehicle).state.sessionId
+    return ('plate "%s", key item for it %s (key items held: %s), session key %s'):format(
+        plate, withPlate > 0 and 'yes' or 'no', any,
+        (keysList and sessionId and keysList[sessionId]) and 'yes' or 'no')
+end
+
 ---Checks if player has vehicle keys of or access to the vehicle is provided as part of his job.
 ---@param vehicle number The entity number of the vehicle.
 ---@return boolean? `true` if player has access to the vehicle, `nil` otherwise.

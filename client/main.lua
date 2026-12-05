@@ -71,13 +71,23 @@ local function onEnteringDriverSeat()
     end
 
     lib.print.debug("player does not have access to vehicle ignition. Disabling engine.")
+    KeysLog(('engine held off, no keys: %s'):format(DescribeKeys(vehicle)))
     SetVehicleNeedsToBeHotwired(vehicle, false)
     CreateThread(function()
+        local heldFrom = GetGameTimer()
         while not isVehicleAccessible and cache.seat == -1 do
             SetVehicleEngineOn(vehicle, false, true, true)
             DisableControlAction(0, 71, true)
             Wait(0)
             isVehicleAccessible = GetIsVehicleAccessible(vehicle)
+        end
+        KeysLog(('engine released after %.1f s (%s): %s'):format((GetGameTimer() - heldFrom) / 1000,
+            isVehicleAccessible and 'keys found' or 'left the seat', DescribeKeys(vehicle)))
+        -- The hold switched the engine off and told the game not to start it again by itself.
+        -- When the keys turn up while the player is still at the wheel (a spawned vehicle's key
+        -- arrives a moment after the seat), start the engine, or the vehicle stays dead.
+        if isVehicleAccessible and cache.seat == -1 and cache.vehicle == vehicle then
+            SetVehicleEngineOn(vehicle, true, false, true)
         end
         if lib.progressActive() then
             lib.cancelProgress()
@@ -120,7 +130,10 @@ togglelocksBind = lib.addKeybind({
 })
 
 local function toggleEngine(vehicle)
-    if not GetIsVehicleAccessible(vehicle) then return end
+    if not GetIsVehicleAccessible(vehicle) then
+        KeysLog(('engine button refused, no keys: %s'):format(DescribeKeys(vehicle)))
+        return
+    end
     local engineOn = GetIsVehicleEngineRunning(vehicle)
 
     local vehicleModel = GetEntityModel(vehicle)
