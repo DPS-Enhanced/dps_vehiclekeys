@@ -24,6 +24,11 @@ this resource is. Everything below "What qbx_vehiclekeys does" is their README, 
   server can read the plate before the game has set it, and gets eight blank characters. The key
   waits up to 2 seconds for the real plate. If it still has none, you get the hidden key instead,
   so you can always drive what you were given. A blank plate is never stamped on a key.
+- **A held engine says why in the server log.** When the engine is kept off because you have no
+  keys, or the engine button is refused, a line goes to the server log through `dps_core`: the
+  plate as the game reads it, whether a key item for that plate is held, how many key items are
+  held, and whether there is a hidden key. A second line says when the engine was let go and
+  why. Without `dps_core` nothing is written.
 - It answers to the name `qbx_vehiclekeys`, so a script that calls
   `exports.qbx_vehiclekeys:GiveKeys(...)` needs no change.
 
