@@ -83,6 +83,12 @@ local function onEnteringDriverSeat()
         end
         KeysLog(('engine released after %.1f s (%s): %s'):format((GetGameTimer() - heldFrom) / 1000,
             isVehicleAccessible and 'keys found' or 'left the seat', DescribeKeys(vehicle)))
+        -- The hold switched the engine off and told the game not to start it again by itself.
+        -- When the keys turn up while the player is still at the wheel (a spawned vehicle's key
+        -- arrives a moment after the seat), start the engine, or the vehicle stays dead.
+        if isVehicleAccessible and cache.seat == -1 and cache.vehicle == vehicle then
+            SetVehicleEngineOn(vehicle, true, false, true)
+        end
         if lib.progressActive() then
             lib.cancelProgress()
         end
