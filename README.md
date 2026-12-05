@@ -42,6 +42,10 @@ this resource is. Everything below "What qbx_vehiclekeys does" is their README, 
   the spark). How hard each is follows the vehicle: `game = 'easy' | 'medium' | 'hard'` on each
   skill check in `config/client.lua`. Without dps_minigames, or with `game` taken out, it is the
   plain skill check, as before.
+- **Traffic police cars cannot be stolen.** The game's own police cars (`police`, `police2`,
+  `police3`, `sheriff`, `sheriff2`, `polmav`) cannot be lockpicked or carjacked, and hold no
+  keys to find. Set in `config/shared.lua` under `models`. Their trunk can still be robbed: see
+  "Cop car trunks" in dps_police.
 
 Not yet seen in game.
 
