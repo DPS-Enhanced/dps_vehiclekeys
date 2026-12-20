@@ -35,6 +35,8 @@ RegisterNetEvent('qbx_vehiclekeys:server:playerEnteredVehicleWithEngineOn', func
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     if not IsPlayerNearVehicle(src, vehicle) then return end
     if not GetIsVehicleEngineRunning(vehicle) then return end
+    -- DPS: a vehicle that cannot be lockpicked gives no key for sitting in it with the engine on.
+    if GetVehicleConfig(vehicle).lockpickImmune then return end
     GiveKeys(src, vehicle)
 end)
 

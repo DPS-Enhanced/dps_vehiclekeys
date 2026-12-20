@@ -325,6 +325,8 @@ local isHotwiringProcessLocked = false -- lock flag
 ---@param customChallenge boolean? lockpick challenge
 function Hotwire(vehicle, isAdvancedLockedpick, customChallenge)
     if cache.seat ~= -1 or GetIsVehicleAccessible(vehicle) then return end
+    -- DPS: a vehicle that cannot be lockpicked cannot be hotwired either.
+    if GetVehicleConfig(vehicle).lockpickImmune then return end
     local skillCheckConfig = config.skillCheck[isAdvancedLockedpick and 'advancedHotwire' or 'hotwire']
 
     skillCheckConfig = skillCheckConfig.model[GetEntityModel(vehicle)]
