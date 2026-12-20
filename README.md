@@ -42,10 +42,11 @@ this resource is. Everything below "What qbx_vehiclekeys does" is their README, 
   the spark). How hard each is follows the vehicle: `game = 'easy' | 'medium' | 'hard'` on each
   skill check in `config/client.lua`. Without dps_minigames, or with `game` taken out, it is the
   plain skill check, as before.
-- **Traffic police cars cannot be stolen.** The game's own police cars (`police`, `police2`,
-  `police3`, `sheriff`, `sheriff2`, `polmav`) cannot be lockpicked or carjacked, and hold no
-  keys to find. Set in `config/shared.lua` under `models`. Their trunk can still be robbed: see
-  "Cop car trunks" in dps_police.
+- **Traffic police cars cannot be lockpicked or carjacked.** The game's own police cars (`police`,
+  `police2`, `police3`, `sheriff`, `sheriff2`, `polmav`) hold no keys to find either. Hotwiring
+  is not blocked, and getting into one with its engine running still gives the key. Set in
+  `config/shared.lua` under `models`. Their trunk can still be robbed: see "Cop car trunks" in
+  dps_police.
 
 Not yet seen in game.
 
@@ -68,7 +69,8 @@ Not yet seen in game.
 
 5. Put a picture named `vehiclekey.png` in `ox_inventory/web/images/`.
 
-Needs `ox_lib`, `oxmysql`, `qbx_core` 1.20.0 or newer, and `ox_inventory` for the key item.
+Needs `ox_lib`, `oxmysql`, `qbx_core` 1.20.0 or newer, `qbx_vehicles` to know who owns a
+vehicle, and `ox_inventory` for the key item.
 Without `ox_inventory`, or with `enabled = false` in `config/keyitem.lua`, keys go back to being
 the hidden list.
 
@@ -81,6 +83,16 @@ In `config/keyitem.lua`:
 | `enabled` | `true`: a key is an item. `false`: keys are the hidden list, as in qbx_vehiclekeys |
 | `name` | The item's name in `ox_inventory`. `vehiclekey` |
 
+## Keys and commands
+
+| Key or command | What it does |
+|---|---|
+| **L** | Lock or unlock the nearest vehicle, if you have its keys |
+| **H** | Search for the keys, in the driver seat of a vehicle you have no keys to |
+| Engine on and off | No default key. Set one in Settings, Key Bindings, FiveM |
+| `/givekeys [id]` | Give a key to the nearest vehicle to that player. No id: everyone in the vehicle with you, or the closest player. You must have keys yourself, and you keep yours |
+| `/addkeys [id]` | The same for admins on duty, with no keys needed |
+
 ## For other scripts
 
 The same calls as qbx_vehiclekeys, under either name:
@@ -90,6 +102,8 @@ exports.dps_vehiclekeys:GiveKeys(source, vehicle)        -- server: puts a key i
 exports.dps_vehiclekeys:RemoveKeys(source, vehicle)      -- server: takes one away
 exports.dps_vehiclekeys:HasKeys(source, vehicle)         -- server
 exports.dps_vehiclekeys:HasKeys(vehicle)                 -- client
+exports.dps_vehiclekeys:SetLockState(vehicle, 'lock')    -- server: 'lock' or 'unlock'
+exports.dps_vehiclekeys:IsPlayerNearVehicle(source, vehicle) -- server
 ```
 
 `GiveKeys` takes a fourth value, `temporary`. With `true` it makes no item, which is what
