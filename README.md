@@ -54,7 +54,8 @@ Not yet seen in game.
 
 1. Put this folder in `resources/[dps]/`.
 2. Do not run `qbx_vehiclekeys` or `qb-vehiclekeys` as well. This resource answers to both names.
-3. `ensure dps_vehiclekeys` in `server.cfg`.
+3. `ensure dps_vehiclekeys` in `server.cfg`. It must start after `ox_lib`, `qbx_core` and
+   `oxmysql`, because it loads files from all three.
 4. Add the key item to `ox_inventory/data/items.lua`:
 
 ```lua
@@ -82,6 +83,15 @@ In `config/keyitem.lua`:
 |---|---|
 | `enabled` | `true`: a key is an item. `false`: keys are the hidden list, as in qbx_vehiclekeys |
 | `name` | The item's name in `ox_inventory`. `vehiclekey` |
+
+## Convars
+
+Two settings are read from `server.cfg`, not from the config files.
+
+| Convar | Default | What it does |
+|---|---|---|
+| `qbx_vehiclekeys:enableBridge` | `true` | With any other value the three files in `bridge/qb` do not load, so the old qb-vehiclekeys exports and events are not offered. The server and the player's game both read it. |
+| `dps_vehiclekeys-debug` | `0` | Set to `1` to turn on debug lines for the timed job that clears the keys kept for players who have left. The name is the resource's folder name with `-debug` on the end. |
 
 ## Keys and commands
 
