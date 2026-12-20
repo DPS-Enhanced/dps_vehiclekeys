@@ -99,7 +99,7 @@ Two settings are read from `server.cfg`, not from the config files.
 |---|---|
 | **L** | Lock or unlock the nearest vehicle, if you have its keys |
 | **H** | Search for the keys, in the driver seat of a vehicle you have no keys to |
-| **G** | Engine on and off, in the driver seat. The game keeps a key choice once it has seen the binding, so a player who joined before 0.1.2 may have to set it in Settings, Key Bindings, FiveM |
+| **I** | Engine on and off, in the driver seat. The game keeps a key choice once it has seen the binding, so a player who joined before 0.1.3 may have to set it in Settings, Key Bindings, FiveM |
 | `/givekeys [id]` | Give a key to the nearest vehicle to that player. No id: everyone in the vehicle with you, or the closest player. You must have keys yourself, and you keep yours |
 | `/addkeys [id]` | The same for admins on duty, with no keys needed |
 
