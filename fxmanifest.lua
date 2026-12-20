@@ -8,7 +8,7 @@ repository 'https://github.com/DPS-Enhanced/dps_vehiclekeys'
 -- The version of qbx_vehiclekeys this is built on.
 version '1.0.3'
 -- The version of the DPS work on top of it.
-dps_version '0.1.1'
+dps_version '0.1.2'
 license 'GPL-3.0-or-later'
 
 ox_lib 'locale'
