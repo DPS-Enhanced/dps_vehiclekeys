@@ -166,7 +166,7 @@ end
 EngineBind = lib.addKeybind({
     name = 'toggleengine',
     description = locale('info.engine'),
-    defaultKey = config.keySearchBind,
+    defaultKey = 'G',
     onPressed = function()
         if cache.seat == -1 then
             EngineBind:disable(true)
