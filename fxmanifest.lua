@@ -2,8 +2,8 @@ fx_version 'cerulean'
 game 'gta5'
 
 name 'dps_vehiclekeys'
-author 'DPS Enhanced. A build of qbx_vehiclekeys by the Qbox Project.'
-description 'Vehicle keys for Qbox on FiveM for GTAV Enhanced. A key is a real item: whoever holds it can drive. A build of qbx_vehiclekeys.'
+author 'DPS Enhanced'
+description 'Vehicle keys for Qbox on FiveM for GTAV Enhanced. A key is a real item: whoever holds it can drive.'
 repository 'https://github.com/DPS-Enhanced/dps_vehiclekeys'
 -- The version of qbx_vehiclekeys this is built on.
 version '1.0.3'
